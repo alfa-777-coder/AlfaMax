@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlfaMax | Every Game. Every Platform. One Click.</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(25, 25, 25, 0.8);
+            --electric-blue: #00bfff;
+            --gold: #ffd700;
+            --purple: #9b59b6;
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-shadow: 0 0 15px rgba(0, 191, 255, 0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(var(--electric-blue), var(--gold)); 
+            border-radius: 10px;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-content {
+            text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        /* Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--electric-blue);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--gold); }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--electric-blue); text-shadow: var(--neon-shadow); }
+
+        .nav-actions { display: flex; align-items: center; gap: 1rem; }
+        
+        .search-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            background: none;
+            border: none;
+            color: white;
+            margin-left: 10px;
+            outline: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
+            overflow: hidden;
+        }
+
+        .hero-bg-anim {
+            position: absolute;
+            inset: 0;
+            opacity: 0.2;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content { position: relative; z-index: 2; padding: 0 20px; }
+        .hero h1 { font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem; background: linear-gradient(to right, #fff, var(--electric-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-dim); font-size: 1.2rem; margin-bottom: 2rem; max-width: 700px; }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+        }
+        .btn-primary { background: var(--electric-blue); color: #000; margin-right: 15px; box-shadow: var(--neon-shadow); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 25px var(--electric-blue); }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+        .btn-outline:hover { background: var(--gold); color: #000; }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            background: #111;
+            padding: 3rem 10%;
+            border-y: 1px solid var(--glass-border);
+            text-align: center;
+        }
+        .stat-item h3 { font-size: 2.5rem; color: var(--gold); }
+        .stat-item p { color: var(--text-dim); text-transform: uppercase; font-size: 0.8rem; }
+
+        /* Category Grid */
+        .section-padding { padding: 5rem 5%; }
+        .section-title { margin-bottom: 3rem; position: relative; }
+        .section-title::after { content: ''; position: absolute; left: 0; bottom: -10px; width: 50px; height: 3px; background: var(--electric-blue); }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        .cat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .cat-card:hover { border-color: var(--purple); transform: scale(1.05); background: rgba(155, 89, 182, 0.1); }
+        .cat-card i { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        /* Game Grid */
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #111;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        select, .platform-btn {
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
+        }
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--electric-blue);
+            box-shadow: var(--neon-shadow);
+        }
+
+        .game-thumb {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            color: rgba(255,255,255,0.2);
+            position: relative;
+        }
+        .new-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--purple);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .game-info { padding: 20px; }
+        .game-info h4 { margin-bottom: 5px; font-size: 1.1rem; }
+        .game-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 15px; }
+        .rating { color: var(--gold); }
+
+        .card-actions { display: flex; gap: 10px; }
+        .fav-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: white;
+            width: 45px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .fav-btn.active { color: #ff4757; border-color: #ff4757; }
+        .download-btn { flex: 1; background: #222; color: white; border: 1px solid var(--electric-blue); padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .download-btn:hover { background: var(--electric-blue); color: black; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #151515;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--electric-blue);
+            position: relative;
+            text-align: center;
+        }
+        .modal-close { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.5rem; }
+        .dl-modal-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .btn-apple { background: #fff; color: #000; }
+        .btn-google { background: #34a853; color: #fff; }
+
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .chart-list {
+            background: #111;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .chart-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+        }
+        .chart-rank { font-family: 'Orbitron'; font-size: 1.5rem; color: var(--electric-blue); min-width: 30px; }
+
+        footer {
+            background: #050505;
+            padding: 5rem 5% 2rem;
+            border-top: 1px solid var(--glass-border);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo { font-size: 2rem; margin-bottom: 1rem; }
+        .footer-links h4 { margin-bottom: 1.5rem; color: var(--gold); }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { color: var(--text-dim); text-decoration: none; transition: 0.3s; }
+        .footer-links a:hover { color: var(--electric-blue); }
+
+        .social-links { display: flex; gap: 15px; margin-top: 20px; }
+        .social-links a { font-size: 1.5rem; color: white; }
+
+        .copyright {
+            text-align: center;
+            border-top: 1px solid #222;
+            padding-top: 2rem;
+            color: #555;
+            font-size: 0.8rem;
+        }
+
+        /* Animations */
+        [data-aos] { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
+        [data-aos].aos-animate { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2.5rem; }
+            .stats-bar { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-content">
+            <h1 style="color: var(--electric-blue); font-size: 3rem;">⚡ AlfaMax</h1>
+            <p style="color: var(--gold); letter-spacing: 5px;">LOADING UNIVERSE...</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav>
+        <a href="#" class="logo">⚡ AlfaMax<span>.</span></a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#categories">Categories</a></li>
+            <li><a href="#charts">Top Charts</a></li>
+            <li><a href="#games">New Releases</a></li>
+            <li><a href="javascript:void(0)" onclick="toggleFavorites()">Favorites</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="gameSearch" placeholder="Search games..." onkeyup="filterGames()">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="home">
+        <div class="hero-bg-anim" id="heroCanvas"></div>
+        <div class="hero-content">
+            <h1>Every Game. Every Platform.<br><span style="color:var(--gold)">One Click.</span></h1>
+            <p>Experience the ultimate gaming library. Discover over 10,000+ premium and free mobile titles curated for the elite player.</p>
+            <div>
+                <a href="#games" class="btn btn-primary">🎮 BROWSE GAMES</a>
+                <a href="#charts" class="btn btn-outline">⬇️ TOP DOWNLOADS</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <h3 class="count" data-target="10000">0</h3>
+            <p>Games Available</p>
+        </div>
+        <div class="stat-item">
+            <h3 class="count" data-target="50">0</h3>
+            <p>Categories</p>
+        </div>
+        <div class="stat-item">
+            <h3 class="count" data-target="2">0</h3>
+            <p>OS Platforms</p>
+        </div>
+        <div class="stat-item">
+            <h3 class="count" data-target="100">0</h3>
+            <p>% Free Access</p>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    <section class="section-padding" id="categories">
+        <h2 class="section-title">Browse Categories</h2>
+        <div class="category-grid" id="categoryContainer">
+            <!-- Categories injected by JS -->
+        </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="section-padding" id="games" style="padding-bottom:0">
+        <h2 class="section-title">The Vault</h2>
+        <div class="filters-container">
+            <select id="filterGenre" onchange="filterGames()">
+                <option value="All">All Genres</option>
+            </select>
+            <select id="filterPlatform" onchange="filterGames()">
+                <option value="All">All Platforms</option>
+                <option value="iOS">iOS</option>
+                <option value="Android">Android</option>
+            </select>
+            <select id="filterPrice" onchange="filterGames()">
+                <option value="All">All Prices</option>
+                <option value="Free">Free</option>
+                <option value="Paid">Paid</option>
+            </select>
+            <select id="sortGames" onchange="filterGames()">
+                <option value="popular">Most Popular</option>
+                <option value="rating">Highest Rated</option>
+                <option value="az">A - Z</option>
+            </select>
+            <button class="btn-outline" style="padding: 5px 15px; border-radius:5px" onclick="clearFilters()">Clear All</button>
+            <span id="resultsCount" style="margin-left:auto; align-self:center; color: var(--text-dim)"></span>
+        </div>
+        
+        <div class="game-grid" id="gameGrid">
+            <!-- Games injected by JS -->
+        </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="section-padding" id="charts">
+        <h2 class="section-title">Global Rankings</h2>
+        <div class="charts-container">
+            <div class="chart-list">
+                <h3>🏆 Top Free</h3>
+                <div id="chartFree"></div>
+            </div>
+            <div class="chart-list">
+                <h3>💎 Top Paid</h3>
+                <div id="chartPaid"></div>
+            </div>
+            <div class="chart-list">
+                <h3>🔥 Trending</h3>
+                <div id="chartTrending"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-info">
+                <div class="logo footer-logo">⚡ AlfaMax</div>
+                <p style="color: var(--text-dim)">The world's most advanced mobile gaming directory. Discover your next obsession in a single click.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#">Browse Games</a></li>
+                    <li><a href="#">Top Charts</a></li>
+                    <li><a href="#">New Releases</a></li>
+                    <li><a href="#">Developers</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Use</a></li>
+                    <li><a href="#">DMCA</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>Disclaimer: AlfaMax links to official App Store and Google Play listings. We do not host game files.</p>
+            <p style="margin-top:10px">Copyright &copy; 2025 AlfaMax. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Download Modal -->
+    <div class="modal-overlay" id="downloadModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+                <!-- Injected content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const games = [
+            { id: 1, name: "PUBG Mobile", genre: "Battle Royale", platform: "Both", rating: 4.5, price: "Free", isNew: false, isFeatured: true, desc: "The original battle royale on mobile.", size: "2.1 GB", color: "#2d3436" },
+            { id: 2, name: "Genshin Impact", genre: "RPG", platform: "Both", rating: 4.8, price: "Free", isNew: false, isFeatured: true, desc: "Massive open-world RPG adventure.", size: "15 GB", color: "#6c5ce7" },
+            { id: 3, name: "Clash of Clans", genre: "Strategy", platform: "Both", rating: 4.6, price: "Free", isNew: false, isFeatured: false, desc: "Lead your clan to victory.", size: "300 MB", color: "#e67e22" },
+            { id: 4, name: "Minecraft", genre: "Sandbox", platform: "Both", rating: 4.7, price: "Paid", isNew: false, isFeatured: true, desc: "Build anything you can imagine.", size: "1.2 GB", color: "#27ae60" },
+            { id: 5, name: "Call of Duty Mobile", genre: "Shooter (FPS/TPS)", platform: "Both", rating: 4.7, price: "Free", isNew: false, isFeatured: true, desc: "Classic CoD action on the go.", size: "3.5 GB", color: "#2f3542" },
+            { id: 6, name: "Among Us", genre: "Casual", platform: "Both", rating: 4.4, price: "Free", isNew: false, isFeatured: false, desc: "Find the impostor.", size: "150 MB", color: "#ff4757" },
+            { id: 7, name: "Subway Surfers", genre: "Arcade", platform: "Both", rating: 4.5, price: "Free", isNew: false, isFeatured: false, desc: "Dash as fast as you can.", size: "200 MB", color: "#f1c40f" },
+            { id: 8, name: "Honkai Star Rail", genre: "RPG", platform: "Both", rating: 4.9, price: "Free", isNew: true, isFeatured: true, desc: "Turn-based space fantasy.", size: "10 GB", color: "#a29bfe" },
+            { id: 9, name: "Asphalt 9: Legends", genre: "Racing", platform: "Both", rating: 4.6, price: "Free", isNew: false, isFeatured: false, desc: "High-octane arcade racing.", size: "2.8 GB", color: "#00bfff" },
+            { id: 10, name: "Monument Valley", genre: "Puzzle", platform: "Both", rating: 4.8, price: "Paid", isNew: false, isFeatured: false, desc: "Impossible geometry puzzles.", size: "600 MB", color: "#fd79a8" },
+            { id: 11, name: "Stardew Valley", genre: "Simulation", platform: "Both", rating: 4.9, price: "Paid", isNew: false, isFeatured: false, desc: "The ultimate farming sim.", size: "400 MB", color: "#badc58" },
+            { id: 12, name: "Wild Rift", genre: "MMORPG", platform: "Both", rating: 4.5, price: "Free", isNew: false, isFeatured: false, desc: "League of Legends for mobile.", size: "4 GB", color: "#1e3799" },
+            { id: 13, name: "Brawl Stars", genre: "Action & Adventure", platform: "Both", rating: 4.6, price: "Free", isNew: false, isFeatured: false, desc: "Fast-paced 3v3 multiplayer.", size: "500 MB", color: "#eb4d4b" },
+            { id: 14, name: "Candy Crush Saga", genre: "Puzzle", platform: "Both", rating: 4.4, price: "Free", isNew: false, isFeatured: false, desc: "Match those candies.", size: "150 MB", color: "#ff9f43" },
+            { id: 15, name: "Roblox", genre: "Sandbox", platform: "Both", rating: 4.3, price: "Free", isNew: false, isFeatured: false, desc: "The ultimate virtual universe.", size: "200 MB", color: "#57606f" },
+            { id: 16, name: "Dead Cells", genre: "Action & Adventure", platform: "Both", rating: 4.8, price: "Paid", isNew: false, isFeatured: false, desc: "Rogue-lite action platformer.", size: "1.5 GB", color: "#130f40" },
+            { id: 17, name: "Hearthstone", genre: "Card & Board", platform: "Both", rating: 4.2, price: "Free", isNew: false, isFeatured: false, desc: "Deceptively simple. Insanely fun.", size: "5 GB", color: "#f39c12" },
+            { id: 18, name: "FIFA Mobile", genre: "Sports", platform: "Both", rating: 4.1, price: "Free", isNew: false, isFeatured: false, desc: "Build your Ultimate Team.", size: "2 GB", color: "#2ecc71" },
+            { id: 19, name: "Need for Speed Mobile", genre: "Racing", platform: "Both", rating: 4.4, price: "Free", isNew: true, isFeatured: true, desc: "Street racing king.", size: "4.5 GB", color: "#222" },
+            { id: 20, name: "8 Ball Pool", genre: "Sports", platform: "Both", rating: 4.5, price: "Free", isNew: false, isFeatured: false, desc: "The world's #1 pool game.", size: "100 MB", color: "#2c3e50" }
+            // ... (I will populate more dynamically in the script for the 60+ count requirement)
+        ];
+
+        const additionalNames = [
+            "Clash Royale", "Temple Run 2", "Free Fire", "Mobile Legends", "Arena of Valor", 
+            "Pokémon GO", "Alto's Odyssey", "Sky: Children of Light", "Fortnite Mobile", 
+            "NBA 2K Mobile", "Real Racing 3", "Angry Birds Reloaded", "Fruit Ninja", 
+            "Plants vs Zombies 3", "Cut the Rope Remastered", "Geometry Dash", 
+            "Hill Climb Racing 2", "Crossy Road", "Doodle Jump", "Jetpack Joyride", 
+            "Bike Race", "Stickman Warriors", "Shadow Fight 3", "Mortal Kombat Mobile", 
+            "Street Fighter IV CE", "Dragon Ball Legends", "One Piece Bounty Rush", 
+            "Naruto x Boruto", "Demon Slayer Mobile", "Harry Potter Hogwarts Mystery", 
+            "Walking Dead: Our World", "Zombie Gunship", "Last Day on Earth", 
+            "Lifeline", "Alto's Adventure", "Badminton Clash", "Mini Golf King", 
+            "Chess.com", "UNO Mobile", "Monopoly Mobile", "Scrabble GO", 
+            "Words With Friends", "Wordle App", "Trivia Crack"
+        ];
+
+        const genres = ["Action & Adventure", "RPG", "Strategy", "Puzzle", "Sports", "Racing", "Simulation", "Horror & Survival", "Battle Royale", "MMORPG", "Shooter (FPS/TPS)", "Casual", "Hyper-Casual", "Card & Board", "Tower Defense", "Rhythm & Music", "Fighting", "Educational", "Trivia & Quiz", "Sandbox", "Arcade", "Stealth", "Open World", "Dating Sim", "Idle & Clicker"];
+
+        // Fill data to 60+
+        additionalNames.forEach((name, i) => {
+            games.push({
+                id: 21 + i,
+                name: name,
+                genre: genres[Math.floor(Math.random() * genres.length)],
+                platform: Math.random() > 0.3 ? "Both" : (Math.random() > 0.5 ? "iOS" : "Android"),
+                rating: (4 + Math.random()).toFixed(1),
+                price: Math.random() > 0.8 ? "Paid" : "Free",
+                isNew: Math.random() > 0.8,
+                isFeatured: false,
+                desc: "Experience the thrill of " + name + ".",
+                size: Math.floor(Math.random() * 2000) + " MB",
+                color: `hsl(${Math.random() * 360}, 60%, 40%)`
+            });
+        });
+
+        // --- CORE LOGIC ---
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Hide Loader
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            }, 1500);
+
+            initCategories();
+            initCharts();
+            renderGames(games);
+            populateGenreFilter();
+            initStats();
+            
+            // Intersection Observer for animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) entry.target.classList.add('aos-animate');
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('[data-aos]').forEach(el => observer.observe(el));
+        });
+
+        function initCategories() {
+            const container = document.getElementById('categoryContainer');
+            const icons = { "RPG": "🔮", "Action & Adventure": "⚔️", "Strategy": "🧠", "Puzzle": "🧩", "Sports": "⚽", "Racing": "🏎️", "Shooter (FPS/TPS)": "🔫", "Arcade": "🕹️" };
+            
+            genres.slice(0, 12).forEach(gen => {
+                const card = document.createElement('div');
+                card.className = 'cat-card';
+                card.innerHTML = `<i>${icons[gen] || '🎮'}</i><span>${gen}</span>`;
+                card.onclick = () => {
+                    document.getElementById('filterGenre').value = gen;
+                    filterGames();
+                };
+                container.appendChild(card);
+            });
+        }
+
+        function renderGames(data) {
+            const grid = document.getElementById('gameGrid');
+            const favorites = JSON.parse(localStorage.getItem('alfamax_favs') || '[]');
+            grid.innerHTML = '';
+            
+            data.forEach(game => {
+                const isFav = favorites.includes(game.id);
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.setAttribute('data-aos', 'fade-up');
+                card.innerHTML = `
+                    <div class="game-thumb" style="background: ${game.color}">
+                        ${game.name.charAt(0)}
+                        ${game.isNew ? '<span class="new-badge">🆕 NEW</span>' : ''}
+                    </div>
+                    <div class="game-info">
+                        <div class="game-meta">
+                            <span>${game.genre}</span>
+                            <span class="rating">⭐ ${game.rating}</span>
+                        </div>
+                        <h4>${game.name}</h4>
+                        <div class="game-meta">
+                            <span>${game.platform}</span>
+                            <span>${game.price}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${game.id}, this)">
+                                <i class="fa${isFav ? 's' : 'r'} fa-heart"></i>
+                            </button>
+                            <button class="download-btn" onclick="openDownloadModal(${game.id})">DOWNLOAD</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            document.getElementById('resultsCount').innerText = `Showing ${data.length} of ${games.length} games`;
+        }
+
+        function filterGames() {
+            const query = document.getElementById('gameSearch').value.toLowerCase();
+            const genre = document.getElementById('filterGenre').value;
+            const platform = document.getElementById('filterPlatform').value;
+            const price = document.getElementById('filterPrice').value;
+            const sort = document.getElementById('sortGames').value;
+
+            let filtered = games.filter(g => {
+                const matchSearch = g.name.toLowerCase().includes(query);
+                const matchGenre = genre === 'All' || g.genre === genre;
+                const matchPlatform = platform === 'All' || g.platform === platform || g.platform === 'Both';
+                const matchPrice = price === 'All' || g.price === price;
+                return matchSearch && matchGenre && matchPlatform && matchPrice;
+            });
+
+            if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+            if (sort === 'az') filtered.sort((a, b) => a.name.localeCompare(b.name));
+            if (sort === 'popular') filtered.sort((a, b) => b.id - a.id);
+
+            renderGames(filtered);
+        }
+
+        function clearFilters() {
+            document.getElementById('gameSearch').value = '';
+            document.getElementById('filterGenre').value = 'All';
+            document.getElementById('filterPlatform').value = 'All';
+            document.getElementById('filterPrice').value = 'All';
+            filterGames();
+        }
+
+        function toggleFavorite(id, btn) {
+            let favorites = JSON.parse(localStorage.getItem('alfamax_favs') || '[]');
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(fav => fav !== id);
+                btn.classList.remove('active');
+                btn.querySelector('i').className = 'far fa-heart';
+            } else {
+                favorites.push(id);
+                btn.classList.add('active');
+                btn.querySelector('i').className = 'fas fa-heart';
+            }
+            localStorage.setItem('alfamax_favs', JSON.stringify(favorites));
+        }
+
+        function toggleFavorites() {
+            const favorites = JSON.parse(localStorage.getItem('alfamax_favs') || '[]');
+            const favGames = games.filter(g => favorites.includes(g.id));
+            if (favGames.length === 0) {
+                alert("No favorites yet! Heart some games to see them here.");
+                return;
+            }
+            renderGames(favGames);
+            window.scrollTo(0, document.getElementById('games').offsetTop - 100);
+        }
+
+        function openDownloadModal(id) {
+            const game = games.find(g => g.id === id);
+            const modal = document.getElementById('downloadModal');
+            const body = document.getElementById('modalBody');
+            const encodedName = encodeURIComponent(game.name);
+
+            body.innerHTML = `
+                <h2 style="font-family:Orbitron; color:var(--electric-blue)">${game.name}</h2>
+                <p style="color:var(--text-dim); margin: 10px 0;">${game.desc}</p>
+                <div style="background:#222; padding:15px; border-radius:10px; margin:20px 0; font-size:0.9rem">
+                    <p><strong>Size:</strong> ${game.size} | <strong>Genre:</strong> ${game.genre}</p>
+                    <p><strong>Rating:</strong> ⭐ ${game.rating} | <strong>Cost:</strong> ${game.price}</p>
+                </div>
+                <a href="https://apps.apple.com/search?term=${encodedName}" target="_blank" class="dl-modal-btn btn-apple">
+                    <i class="fab fa-apple"></i> Download on App Store
+                </a>
+                <a href="https://play.google.com/store/search?q=${encodedName}&c=apps" target="_blank" class="dl-modal-btn btn-google">
+                    <i class="fab fa-google-play"></i> Download on Google Play
+                </a>
+                <button class="btn-outline" style="width:100%; margin-top:10px" onclick="copyLink('${game.name}')">
+                    <i class="far fa-copy"></i> Copy Play Store Link
+                </button>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('downloadModal').style.display = 'none';
+        }
+
+        function copyLink(name) {
+            const url = `https://play.google.com/store/search?q=${encodeURIComponent(name)}&c=apps`;
+            navigator.clipboard.writeText(url);
+            alert("Link copied to clipboard!");
+        }
+
+        function populateGenreFilter() {
+            const sel = document.getElementById('filterGenre');
+            genres.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g;
+                opt.textContent = g;
+                sel.appendChild(opt);
+            });
+        }
+
+        function initCharts() {
+            const renderChart = (containerId, list) => {
+                const container = document.getElementById(containerId);
+                list.forEach((g, i) => {
+                    container.innerHTML += `
+                        <div class="chart-item">
+                            <span class="chart-rank">${i+1}</span>
+                            <div style="flex:1">
+                                <h5 style="margin:0">${g.name}</h5>
+                                <small style="color:var(--text-dim)">${g.genre}</small>
+                            </div>
+                            <button class="btn-outline" style="padding:4px 10px; font-size:0.7rem" onclick="openDownloadModal(${g.id})">GET</button>
+                        </div>
+                    `;
+                });
+            };
+            renderChart('chartFree', games.filter(g => g.price === 'Free').slice(0, 5));
+            renderChart('chartPaid', games.filter(g => g.price === 'Paid').slice(0, 5));
+            renderChart('chartTrending', games.slice(10, 15));
+        }
+
+        function initStats() {
+            const counters = document.querySelectorAll('.count');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const updateCount = () => {
+                    const count = +counter.innerText.replace(/,/g, '').replace(/\+/g, '');
+                    const inc = target / 100;
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc).toLocaleString() + (target > 100 ? '+' : '');
+                        setTimeout(updateCount, 20);
+                    } else {
+                        counter.innerText = target.toLocaleString() + (target > 100 ? '+' : '');
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Close modal on escape
+        window.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') closeModal();
+        });
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            let modal = document.getElementById('downloadModal');
+            if (event.target == modal) closeModal();
+        }
+    </script>
+</body>
+</html>
